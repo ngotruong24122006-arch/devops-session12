@@ -1,0 +1,64 @@
+1. Cấu hình Nginx hoàn chỉnh
+File: /etc/nginx/sites-available/secure.conf
+
+server {
+    listen 443 ssl;
+    server_name secure.example.com;
+
+    ssl_certificate /etc/nginx/ssl/server.crt;
+    ssl_certificate_key /etc/nginx/ssl/server.key;
+
+    # HTTP Security Headers
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    location / {
+        proxy_pass http://localhost:8080;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
+
+
+2. Giải thích các Security Headers
+Header	Chức năng
+X-Frame-Options: SAMEORIGIN	Ngăn website bị nhúng vào iframe từ domain khác, hạn chế Clickjacking.
+X-Content-Type-Options: nosniff	Ngăn trình duyệt tự suy đoán MIME type, hạn chế MIME-sniffing.
+Strict-Transport-Security	Yêu cầu trình duyệt sử dụng HTTPS trong thời gian 1 năm (31536000 giây).
+
+3. Kiểm tra cấu hình
+Bước 1: Kiểm tra cú pháp Nginx
+sudo nginx -t
+
+
+Bước 2: Reload Nginx
+sudo systemctl reload nginx
+
+
+Bước 3: Kiểm tra Security Headers
+curl -I https://secure.example.com
+
+
+Kết quả mong đợi:
+HTTP/2 200
+server: nginx
+
+X-Frame-Options: SAMEORIGIN
+X-Content-Type-Options: nosniff
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+
+4. Lệnh kiểm tra riêng từng Header
+curl -I https://secure.example.com | grep -i "X-Frame-Options"
+
+curl -I https://secure.example.com | grep -i "X-Content-Type-Options"
+
+curl -I https://secure.example.com | grep -i "Strict-Transport-Security"
+
+
+Lưu ý: Chỉ bật HSTS khi HTTPS đã hoạt động ổn định trên domain và các subdomain. includeSubDomains áp dụng chính sách HTTPS cho toàn bộ subdomain.

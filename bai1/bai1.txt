@@ -1,0 +1,38 @@
+1. Nguyên nhân lỗi
+Lỗi nằm ở dòng:
+proxy_pass http://localhost:8080
+
+
+Nguyên nhân: Thiếu dấu chấm phẩy (;) ở cuối câu lệnh proxy_pass.
+
+Nginx không nhận diện được kết thúc câu lệnh nên báo lỗi:
+nginx: [emerg] unexpected "proxy_set_header"
+
+
+2. Cấu hình đã sửa
+File: /etc/nginx/sites-available/app.conf
+
+server {
+    listen 80;
+    server_name example.com;
+
+    location / {
+        proxy_pass http://localhost:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
+
+
+
+3. Lệnh kiểm tra và reload Nginx
+Bước 1: Kiểm tra cú pháp
+sudo nginx -t
+
+
+Bước 2: Reload Nginx nếu kiểm tra thành công
+sudo systemctl reload nginx
+
+
+Bước 3: Kiểm tra trạng thái
+sudo systemctl status nginx

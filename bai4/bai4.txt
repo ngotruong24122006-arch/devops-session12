@@ -1,0 +1,49 @@
+1. File docker-compose.yml sau khi chỉnh sửa
+
+services:
+  backend:
+    image: my-spring-boot-app:latest
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+
+
+
+2. Giải thích cấu hình
+Cấu hình	Ý nghĩa
+127.0.0.1	Chỉ cho phép truy cập từ localhost.
+8080 đầu tiên	Port trên máy chủ VPS (Host).
+8080 thứ hai	Port bên trong Docker Container.
+restart: unless-stopped	Tự động khởi động lại container nếu bị dừng ngoài ý muốn.
+
+So sánh:
+- Cấu hình cũ: "8080:8080" → Publish port trên tất cả interface mạng mặc định.
+- Cấu hình mới: "127.0.0.1:8080:8080" → Chỉ publish port trên địa chỉ localhost.
+3. Cách hoạt động
+Internet / Người bên ngoài
+Không thể truy cập trực tiếp port 8080
+
+
+Nginx trên VPS
+
+Reverse Proxy
+
+127.0.0.1:8080
+
+Docker Container
+
+Spring Boot – Port 8080
+
+
+4. Áp dụng cấu hình
+Sau khi chỉnh sửa docker-compose.yml, chạy:
+# Khởi động lại container
+docker compose down
+
+docker compose up -d
+
+# Kiểm tra container
+docker ps
+
+# Kiểm tra port binding
+docker port $(docker compose ps -q backend)

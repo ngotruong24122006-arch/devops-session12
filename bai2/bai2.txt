@@ -1,0 +1,41 @@
+1. Cấu hình Nginx sau khi cập nhật
+File: /etc/nginx/sites-available/default
+
+server {
+    listen 80;
+    server_name api.example.com;
+
+    location /api/export/ {
+        proxy_pass http://localhost:8080;
+
+        proxy_connect_timeout 120s;
+        proxy_send_timeout 120s;
+        proxy_read_timeout 120s;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
+
+
+2. Giải thích các thông số Timeout
+Chỉ thị	Ý nghĩa
+proxy_connect_timeout 120s	Thời gian tối đa để Nginx kết nối đến Backend.
+proxy_send_timeout 120s	Thời gian tối đa giữa hai lần ghi dữ liệu request đến Backend.
+proxy_read_timeout 120s	Thời gian tối đa giữa hai lần đọc dữ liệu từ Backend.
+
+Quan trọng: proxy_read_timeout là thông số cần chú ý nhất trong bài này vì Backend xử lý export báo cáo mất khoảng 90 giây.
+
+Lưu ý: Đây là khoảng thời gian chờ giữa các lần đọc dữ liệu, không phải giới hạn tổng thời gian xử lý request.
+3. Kiểm tra và Reload Nginx
+# Kiểm tra cú pháp
+sudo nginx -t
+
+# Reload cấu hình
+sudo systemctl reload nginx
+
+# Kiểm tra trạng thái
+sudo systemctl status nginx
